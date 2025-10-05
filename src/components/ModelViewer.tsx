@@ -51,7 +51,7 @@ const Loader: FC<{ placeholderSrc?: string }> = ({ placeholderSrc }) => {
   return (
     <Html center>
       {placeholderSrc ? (
-        <img src={placeholderSrc} width={128} height={128} className="blur-lg rounded-lg" />
+        <img src={placeholderSrc} alt="Loading model" width={128} height={128} className="blur-lg rounded-lg" />
       ) : (
         `${Math.round(progress)} %`
       )}
@@ -130,13 +130,18 @@ const ModelInner: FC<ModelInnerProps> = ({
   const cHov = useRef({ x: 0, y: 0 });
 
   const ext = useMemo(() => url.split('.').pop()!.toLowerCase(), [url]);
+  
+  // Load models outside of useMemo to avoid hooks in callbacks
+  const gltfModel = ext === 'glb' || ext === 'gltf' ? useGLTF(url) : null;
+  const fbxModel = ext === 'fbx' ? useFBX(url) : null;
+  
   const content = useMemo<THREE.Object3D | null>(() => {
-    if (ext === 'glb' || ext === 'gltf') return useGLTF(url).scene.clone();
-    if (ext === 'fbx') return useFBX(url).clone();
+    if (ext === 'glb' || ext === 'gltf') return gltfModel?.scene.clone() || null;
+    if (ext === 'fbx') return fbxModel?.clone() || null;
     // if (ext === 'obj') return useLoader(OBJLoader, url).clone();
     console.error('Unsupported format:', ext);
     return null;
-  }, [url, ext]);
+  }, [ext, gltfModel, fbxModel]);
 
   const pivotW = useRef(new THREE.Vector3());
   useLayoutEffect(() => {

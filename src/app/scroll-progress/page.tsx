@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 
 export default function ScrollProgressPage() {
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -8,11 +8,11 @@ export default function ScrollProgressPage() {
 
   // Convert progress to 3-digit format (000-100)
   const progressValue = Math.round(scrollProgress);
-  const digits = [
+  const digits = useMemo(() => [
     Math.floor(progressValue / 100),
     Math.floor((progressValue % 100) / 10),
     progressValue % 10,
-  ];
+  ], [progressValue]);
 
   useEffect(() => {
     const handleScroll = () => {
